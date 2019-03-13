@@ -6,31 +6,31 @@
 % Comment  :
 % Status   : under review
 % ------------------------------------------------------------------------------
-
-
 function dataset_plot(dataset)
+  disp(' >> plotting bodys');
+  NBody = length(dataset.body);
+  for iBody = 1:NBody
 
-disp(' >> plotting bodys');
-NBody = length(dataset.body);
-for iBody = 1:NBody
-  
-  % plot body (sensor configuration)
-  figure();
-  dataset_plot_body(dataset.body{iBody});
-  title('sensor setup');
-  
-  % plot trajectory, including sensor configuration
-  figure();
-  dataset_plot_body_trajectory(dataset.body{iBody});
-  title('body trajectory');
-  
-  % plot gyroscope and accelerometer measurements
-  dataset_plot_inertial_sensor_measurements(dataset.body{iBody});
-  
-  % plot target observations
-  dataset_plot_target_observations(dataset.body{iBody});
-end
+    % plot body (sensor configuration)
+    figure();
+    dataset_plot_body(dataset.body{iBody});
+    title('sensor setup');
 
-disp(' ');
+    % plot trajectory, including sensor configuration
+    figure();
+    dataset_plot_body_trajectory(dataset.body{iBody});
+    title('body trajectory');
 
+    dataset_plot_pose(dataset.body{iBody});
+
+    dataset_plot_measurement_activity(dataset.body{iBody});
+
+    % plot gyroscope and accelerometer measurements
+    dataset_plot_inertial_sensor_measurements(dataset.body{iBody});
+
+    % plot target observations
+    dataset_plot_target_observations(dataset.body{iBody});
+  end
+
+  disp(' ');
 end
