@@ -19,7 +19,7 @@ p_RS_R_ = zeros(3, 0);
 NTrajectory = 0;
 for iSensor = 1:NSensor
   sensor = body.sensor{iSensor};
-  if(strcmp(sensor.sensor_type, 'visual-inertial'))
+  if(strcmp(sensor.sensor_type, 'visual-inertial') || strcmp(sensor.sensor_type, 'pose'))
     q_RS_ = body.sensor{iSensor}.data.q_RS;
     p_RS_R_ = body.sensor{iSensor}.data.p_RS_R;
     NTrajectory = size(p_RS_R_, 2);
