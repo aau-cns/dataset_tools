@@ -8,7 +8,7 @@
 % ------------------------------------------------------------------------------
 
 
-function data = dataset_load_sensor_data(sensorType, sensorFolderName)
+function data = dataset_load_sensor_data(sensorType, sensorFolderName, load_images)
 
 csvFilename = [sensorFolderName, '/data.csv'];   % TODO
 
@@ -27,6 +27,20 @@ switch(sensorType)
     csvRawData = textscan(fileID, '%u64,%s', 'headerLines', 1);
     data.t = csvRawData{1}';
     data.filenames = [csvRawData{2}]';
+    data.images = {};
+    
+    if load_images
+      tic
+      idx = 1;
+      for name = data.filenames      
+        filename = [sensorFolderName, '/data/', name{1,1}];
+        img = imread(filename);
+        data.images(idx).data = img;
+        idx = idx + 1;
+      end
+      toc
+      fprintf('* %d images loaded from %s\n', idx, sensorFolderName);    
+    end
     fclose(fileID);
     
   case 'position'

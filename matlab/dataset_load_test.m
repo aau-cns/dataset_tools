@@ -6,12 +6,14 @@
 % Comment  :
 % Status   : under review
 % ------------------------------------------------------------------------------
+close all;
 
+tic
 addpath('quaternion');
 
 % set dataset folder
 datasetPath = ...
-  '~/nas_mapbox/Datasets/Euroc-Datasets/ijrr_dataset_paper/vicon_room1/01_easy';
+  '/home/jungr/Downloads/machine_hall/02_easy/';
 
 disp(' ');
 disp([' > dataset_load_test [', datasetPath, ']']);
@@ -20,7 +22,8 @@ assert(exist(datasetPath, 'dir') > 0, ...
   ' > Dataset folder does not exist, Please set datasetPath.');
 
 % load dataset
-dataset = dataset_load(datasetPath);
+dataset = dataset_load(datasetPath, 1);
 
 % plot dataset
 dataset_plot(dataset);
+toc

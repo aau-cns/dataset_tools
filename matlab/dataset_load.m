@@ -8,7 +8,11 @@
 % ------------------------------------------------------------------------------
 
 
-function dataset = dataset_load(datasetPath)
+function dataset = dataset_load(datasetPath, load_images)
+
+if nargin < 2
+  load_images = false;
+end
 
 dataset = [];
 dataset.body = {};
@@ -50,7 +54,7 @@ for iFolderBody = 1:NFolderBody
             dataset.body{end}.sensor{end}.name = sensorName;
             sensorType = dataset.body{end}.sensor{end}.sensor_type;
             dataset.body{end}.sensor{end}.data = ...
-              dataset_load_sensor_data(sensorType, sensorFolderName);
+              dataset_load_sensor_data(sensorType, sensorFolderName, load_images);
             disp(['     sensor detected [', sensorName, '], [' sensorType ']']);
           end
         end
