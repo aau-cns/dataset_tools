@@ -8,8 +8,8 @@ function test_load_tum_dataset()
   close all;
   datasetPath = '/home/jungr/Downloads/visual-inertial-dataset/dataset-room6_512_16';
 
-  dataset = tum_dataset_load(datasetPath);
-
+  tic
+  dataset = tum_dataset_load(datasetPath, 1);
   dataset_plot(dataset);
-
+  toc
 end
