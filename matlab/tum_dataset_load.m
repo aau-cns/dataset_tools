@@ -64,12 +64,12 @@ function sensor = get_sensor_specification(sensorName)
         0.0075019185074052044, -0.03439736061393144, -0.9993800792498829, -0.047443232143367084; ...
         -0.02989013031643309, -0.998969345370175, 0.03415885127385616, -0.0681999605066297; ...
         0.0, 0.0, 0.0, 1.0];
-      sensor.rate_Hz = 20;
-      sensor.resolution = [512, 512];
+      sensor.rate_hz = 20;
+      sensor.resolution = {512, 512};
       sensor.camera_model = 'pinhole';
-      sensor.intrinsics = [190.97847715128717, 190.9733070521226, 254.93170605935475, 256.8974428996504]; %#fu, fv, cu, cv
+      sensor.intrinsics = {190.97847715128717, 190.9733070521226, 254.93170605935475, 256.8974428996504}; %#fu, fv, cu, cv
       sensor.distortion_model =  'radial-tangential';
-      sensor.distortion_coefficients = [0.0034823894022493434, 0.0007150348452162257, -0.0020532361418706202, 0.00020293673591811182];
+      sensor.distortion_coefficients = {0.0034823894022493434, 0.0007150348452162257, -0.0020532361418706202, 0.00020293673591811182};
     case 'cam1'
       sensor.sensor_type = 'camera';
       sensor.comment = 'uEye UI-3241LE-M-GL + Lensagon BF2M2020S23';
@@ -77,12 +77,12 @@ function sensor = get_sensor_specification(sensorName)
         0.008104079263822521, 0.012511643720192351, -0.9998888851620987, -0.046131737923635924; ...
         -0.030199136245891378, -0.9994625667418545, -0.012751072573940885, -0.07149261284195751; ...
         0.0, 0.0, 0.0, 1.0];
-      sensor.rate_Hz = 20;
-      sensor.resolution = [512, 512];
+      sensor.rate_hz = 20;
+      sensor.resolution = {512, 512};
       sensor.camera_model = 'pinhole';
-      sensor.intrinsics = [190.44236969414825, 190.4344384721956, 252.59949716835982, 254.91723064636983]; %#fu, fv, cu, cv
+      sensor.intrinsics = {190.44236969414825, 190.4344384721956, 252.59949716835982, 254.91723064636983}; %#fu, fv, cu, cv
       sensor.distortion_model =  'radial-tangential';
-      sensor.distortion_coefficients = [0.0034003170790442797, 0.001766278153469831, -0.00266312569781606, 0.0003299517423931039];
+      sensor.distortion_coefficients = {0.0034003170790442797, 0.001766278153469831, -0.00266312569781606, 0.0003299517423931039};
 
     % TODO: parse /dso/imu_config.yaml
     % imu calibration from /dso/imu_config.yaml taken!
