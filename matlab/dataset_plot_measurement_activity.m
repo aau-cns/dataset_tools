@@ -18,7 +18,7 @@ function dataset_plot_measurement_activity(body)
     sensor = body.sensor{iSensor};
     t = double(body.sensor{iSensor}.data.t - body.sensor{iSensor}.data.t(1));
 
-    h_axes(i) = {stem(t*1e-9, i*ones(1, length(t))', 'filled', 'LineStyle', 'none','MarkerSize',0.1)};
+    h_axes(i) = {stem(t*1e-9, i*ones(1, length(t))', 'filled', 'LineStyle', 'none','MarkerSize',1)};
     legend_desc(i) = {sensor.sensor_type};
     i = i+1;
   end
