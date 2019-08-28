@@ -4,12 +4,7 @@
 % authors:
 %  * Roland Jung
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-function dataset = tum_dataset_load(datasetPath, load_images)
-
-
-  if nargin < 2
-    load_images = false;
-  end
+function dataset = tum_dataset_load(datasetPath, varargin)
 
   dataset = [];
   dataset.body = {};
@@ -44,7 +39,7 @@ function dataset = tum_dataset_load(datasetPath, load_images)
             dataset.body{end}.sensor{end}.name = sensorName;
             sensorType = dataset.body{end}.sensor{end}.sensor_type;
             dataset.body{end}.sensor{end}.data = ...
-            dataset_load_sensor_data(sensorType, sensorFolderName, load_images);
+            dataset_load_sensor_data(sensorType, sensorFolderName, varargin{:});
             disp(['     sensor detected [', sensorName, '], [' sensorType ']']);
         end
       end

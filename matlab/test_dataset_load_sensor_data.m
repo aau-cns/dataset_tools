@@ -14,6 +14,7 @@ function test_dataset_load_sensor_data()
   sensorFolderName = '/home/jungr/Downloads/machine_hall/03_med/mav0/cam0';
   sensor_c_trunc = dataset_load_sensor_data(sensorType, sensorFolderName, 't_start', t_start, 't_stop', t_stop, 'load_images', true);  
   
-  
+   sensor_c_trunc = dataset_load_sensor_data(sensorType, sensorFolderName, 't_start', t_start, 't_stop', t_stop, 'load_images', true);  
+   
   
 end 
