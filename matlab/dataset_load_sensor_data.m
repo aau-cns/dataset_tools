@@ -8,7 +8,8 @@
 % ------------------------------------------------------------------------------
 
 
-function data = dataset_load_sensor_data(sensorType, sensorFolderName, load_images)
+function data = dataset_load_sensor_data(sensorType, sensorFolderName, varargin)
+[load_images, t_start, t_stop] = parse_agrs(varargin{:});
 
 csvFilename = [sensorFolderName, '/data.csv'];   % TODO
 
@@ -20,6 +21,13 @@ switch(sensorType)
     data.t = csvRawData{1}';
     data.omega = [csvRawData{2}, csvRawData{3}, csvRawData{4}]';
     data.a = [csvRawData{5}, csvRawData{6}, csvRawData{7}]';
+    
+    [idx_start, idx_stop, truncate] = start_stop_idx(data.t, t_start, t_stop);
+    if truncate
+      data.t = truncate_arr(data.t, idx_start, idx_stop);
+      data.omega = truncate_arr(data.omega, idx_start, idx_stop);
+      data.a = truncate_arr(data.a, idx_start, idx_stop);
+    end      
     fclose(fileID);
     
   case 'camera'
@@ -27,8 +35,14 @@ switch(sensorType)
     csvRawData = textscan(fileID, '%u64,%s', 'headerLines', 1);
     data.t = csvRawData{1}';
     data.filenames = [csvRawData{2}]';
-    data.images = {};
     
+    [idx_start, idx_stop, truncate] = start_stop_idx(data.t, t_start, t_stop);    
+    if truncate
+      data.t = truncate_arr(data.t, idx_start, idx_stop);
+      data.filenames = truncate_arr(data.filenames, idx_start, idx_stop);
+    end
+
+    data.images = {};
     if load_images
       tic
       idx = 1;
@@ -46,8 +60,14 @@ switch(sensorType)
   case 'position'
     fileID = fopen(csvFilename);
     csvRawData = textscan(fileID, '%u64,%f,%f,%f', 'headerLines', 1);
-    data.t = csvRawData{1}';
+    data.t = csvRawData{1}'; 
     data.p_RS_R = [csvRawData{2}, csvRawData{3}, csvRawData{4}]';
+    
+    [idx_start, idx_stop, truncate] = start_stop_idx(data.t, t_start, t_stop); 
+    if truncate
+      data.t = truncate_arr(data.t, idx_start, idx_stop);
+      data.p_RS_R = truncate_arr(data.p_RS_R, idx_start, idx_stop);
+    end
     fclose(fileID);
     
   case 'pose'
@@ -57,7 +77,15 @@ switch(sensorType)
     data.t = csvRawData{1}';
     data.p_RS_R = [csvRawData{2}, csvRawData{3}, csvRawData{4}]';
     data.q_RS = ...
-      q_min([csvRawData{5}, csvRawData{6}, csvRawData{7}, csvRawData{8}]');
+        q_min([csvRawData{5}, csvRawData{6}, csvRawData{7}, csvRawData{8}]');
+    
+    [idx_start, idx_stop, truncate] = start_stop_idx(data.t, t_start, t_stop);  
+    if truncate
+      data.t = truncate_arr(data.t, idx_start, idx_stop);
+      data.p_RS_R = truncate_arr(data.p_RS_R, idx_start, idx_stop);
+      data.q_RS = truncate_arr(data.q_RS, idx_start, idx_stop);      
+    end
+
     fclose(fileID);
     
   case 'visual-inertial'
@@ -72,7 +100,18 @@ switch(sensorType)
       q_min([csvRawData{5}, csvRawData{6}, csvRawData{7}, csvRawData{8}]');
     data.v_RS_R = [csvRawData{9}, csvRawData{10}, csvRawData{11}]';
     data.bw_S = [csvRawData{12}, csvRawData{13}, csvRawData{14}]';
-    data.ba_S = [csvRawData{15}, csvRawData{16}, csvRawData{17}]';
+    data.ba_S = [csvRawData{15}, csvRawData{16}, csvRawData{17}]';    
+    
+    [idx_start, idx_stop, truncate] = start_stop_idx(data.t, t_start, t_stop);  
+    if truncate
+      data.t = truncate_arr(data.t, idx_start, idx_stop);
+      data.p_RS_R = truncate_arr(data.p_RS_R, idx_start, idx_stop);
+      data.q_RS = truncate_arr(data.q_RS, idx_start, idx_stop); 
+      data.v_RS_R = truncate_arr(data.v_RS_R, idx_start, idx_stop);
+      data.bw_S = truncate_arr(data.bw_S, idx_start, idx_stop); 
+      data.ba_S = truncate_arr(data.ba_S, idx_start, idx_stop);         
+    end
+
     fclose(fileID);
     
   case 'camera_target'
@@ -99,6 +138,13 @@ switch(sensorType)
       data.undistortedMeasurements_{nf} = reshape(X(nf, :), 3, NTargetPoints);
     end
     data.t_m_ = [csvRawDataUndistorted{1}]';
+    
+    [idx_start, idx_stop, truncate] = start_stop_idx(data.t_m_, t_start, t_stop); 
+    if truncate
+      data.t_m_ = truncate_arr(data.t_m_, idx_start, idx_stop);
+      data.undistortedMeasurements_ = truncate_arr(data.undistortedMeasurements_, idx_start, idx_stop);
+    end    
+    
     fclose(fileIDUndistorted);
     
     % pose estimates T_t_c (camera to target)
@@ -109,13 +155,21 @@ switch(sensorType)
       ['%u64', repmat(',%f', 1, 4*4), '\n'], ...
       'headerLines', 0);
     X = [csvRawDataPoseEstimates{2:end}];
+    data.t = [csvRawDataPoseEstimates{1}]';    
     NFrames = length(csvRawDataUndistorted{1});
     for nf = 1:NFrames
       data.T_TC_{nf} = reshape(X(nf, :), 4, 4)';
       data.q_TC_(:, nf) = q_C2q(data.T_TC_{nf}(1:3, 1:3));
       data.p_TC_T_(:, nf) = data.T_TC_{nf}(1:3, 4);
     end
-    data.t = [csvRawDataPoseEstimates{1}]';
+    
+    [idx_start, idx_stop, truncate] = start_stop_idx(data.t, t_start, t_stop); 
+    if truncate
+      data.t = truncate_arr(data.t, idx_start, idx_stop);
+      data.data.T_TC_ = truncate_arr(data.data.T_TC_, idx_start, idx_stop); 
+      data.q_TC_ = truncate_arr(data.q_TC_, idx_start, idx_stop);    
+      data.p_TC_T_ = truncate_arr(data.p_TC_T_, idx_start, idx_stop);      
+    end
     fclose(fileIDPoseEstimates);
     
   case 'pointcloud'
@@ -127,3 +181,70 @@ switch(sensorType)
 end
 
 end
+
+function data_arr = truncate_arr(data_arr, idx_start, idx_stop)
+  data_arr = data_arr(:, idx_start:idx_stop);
+end
+
+function [idx_start, idx_stop, truncate] = start_stop_idx(t_arr, t_start, t_stop)
+  idx_start = 1;
+  idx_stop = length(t_arr);
+  truncate = false;
+  if t_start > 0.0
+    idx_start = time2idx(t_arr, t_start, 1);
+    truncate = true;
+  end
+  if t_stop > 0.0
+    idx_stop = time2idx(t_arr, t_stop, 1);
+    truncate = true;
+  end
+end
+
+
+function [load_images, t_start, t_stop] = parse_agrs(varargin)  
+  p = inputParser;
+  p.KeepUnmatched = true; 
+  addParameter(p,'load_images',false, @(x) islogical(x));
+  addParameter(p,'t_start',0,@(x) isnumeric(x));
+  addParameter(p,'t_stop',0,@(x) isnumeric(x));
+
+  parse(p,varargin{:});
+  
+  load_images = p.Results.load_images;
+  t_start = p.Results.t_start;
+  t_stop = p.Results.t_stop;
+end
+
+
+function idx = time2idx(t_arr, t_sec, epsilon)
+  if nargin < 3
+    epsilon = 1e-9;   
+  end
+% t_arr needs to be sorted!
+  if isempty(t_arr)
+    idx = [];
+    return;
+  end
+  
+  idx = find(t_arr >= t_sec, 1);
+  
+  if isempty(idx)
+    idx = find(t_arr >= (t_sec-epsilon), 1);
+    if isempty(idx)
+      warning('index not found!');
+      idx = 1;
+      return;
+    end
+  end
+  
+  t_ref = t_arr(idx);
+
+  if idx > 1 
+    t_ref2 = t_arr(idx-1);
+    if abs(t_sec - t_ref) > abs(t_sec - t_ref2)
+      idx = idx-1;
+    end
+  end
+
+end
+
