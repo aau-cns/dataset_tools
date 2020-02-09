@@ -9,21 +9,25 @@ function dataset_plot_measurement_activity(body)
 
   figure();
   hold on;
-  h_axes = {};
-  legend_desc = {};
+  h_arr = [];
+  text_cell = {};
 
   i = 1;
   % obtain trajectory from position or pose sensor
   for iSensor = 1:NSensor
     sensor = body.sensor{iSensor};
-    t = double(body.sensor{iSensor}.data.t - body.sensor{iSensor}.data.t(1));
+    if ~isempty(body.sensor{iSensor}.data)
+      t = double(body.sensor{iSensor}.data.t - body.sensor{iSensor}.data.t(1));
 
-    h_axes(i) = {stem(t*1e-9, i*ones(1, length(t))', 'filled', 'LineStyle', 'none','MarkerSize',1)};
-    legend_desc(i) = {sensor.sensor_type};
+      h = stem(t*1e-9, i*ones(1, length(t))', 'filled', 'LineStyle', 'none','MarkerSize',1);
+      
+      h_arr = [h_arr, h];
+      text_cell{end+1} = sensor.sensor_type;
+    end
     i = i+1;
   end
 
-  legend(legend_desc);
+  legend(h_arr, text_cell);
   hold off;
   title('activity');
 
