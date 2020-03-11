@@ -13,7 +13,7 @@ addpath('quaternion');
 
 % set dataset folder
 datasetPath = ...
-  '/home/jungr/Downloads/machine_hall/03_med/';
+  './datasets/machine_hall/01_easy/';
 
 disp(' ');
 disp([' > dataset_load_test [', datasetPath, ']']);
@@ -25,6 +25,8 @@ assert(exist(datasetPath, 'dir') > 0, ...
 load_images = true;
 t_start = 1403637135493318912;
 t_stop = 1403637135743319040;
+t_start = 0;
+t_stop = 0;
 
 dataset = dataset_load(datasetPath, 't_start', t_start, 't_stop', t_stop, 'load_images', true);
 
