@@ -28,6 +28,8 @@ function dataset_plot_measurement_activity(body)
   end
 
   legend(h_arr, text_cell);
+  xlabel('t [s]');
+  ylabel('type');
   hold off;
   title('activity');
 
