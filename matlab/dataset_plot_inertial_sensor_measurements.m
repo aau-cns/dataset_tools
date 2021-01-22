@@ -25,10 +25,10 @@ for iSensor = 1:NSensor
     xlabel('t [s]');
     ylabel('a [m / s / s]');
     subplot(2, 1, 2);
-    plot(t*1e-9, omega'/pi*180);
+    plot(t*1e-9, omega');
     title(['gyroscope measurements. body: ', body.name]);
     xlabel('t [s]');
-    ylabel('omega [dps]');
+    ylabel('omega [rad/s]');
   end
 end
 
