@@ -10,17 +10,28 @@
 
 function data = dataset_load_sensor_data(sensorType, sensorFolderName, varargin)
 [load_images, t_start, t_stop] = parse_agrs(varargin{:});
-
+format long g;
 csvFilename = [sensorFolderName, '/data.csv'];   % TODO
 
 switch(sensorType)
   
   case 'imu'
     fileID = fopen(csvFilename);
-    csvRawData = textscan(fileID, '%u64,%f,%f,%f,%f,%f,%f', 'headerLines', 1);
+    csvRawData = textscan(fileID, '%u64,%.20f,%.20f,%.20f,%.20f,%.20f,%.20f', 'headerLines', 1);
     data.t = csvRawData{1}';
     data.omega = [csvRawData{2}, csvRawData{3}, csvRawData{4}]';
     data.a = [csvRawData{5}, csvRawData{6}, csvRawData{7}]';
+    
+    if size(data.t, 2) ~= size(data.omega, 2)
+      warning(['parsing: ' csvFilename, ' at high precission failed!'])
+      csvRawData = textscan(fileID, '%u64,%f,%f,%f,%f,%f,%f', 'headerLines', 1);
+      data.t = csvRawData{1}';
+      data.omega = [csvRawData{2}, csvRawData{3}, csvRawData{4}]';
+      data.a = [csvRawData{5}, csvRawData{6}, csvRawData{7}]';
+    end
+      
+    assert(size(data.t, 2) == size(data.omega, 2))
+    assert(size(data.t, 2) == size(data.a, 2))
     
     [idx_start, idx_stop, truncate] = start_stop_idx(data.t, t_start, t_stop);
     if truncate
@@ -59,9 +70,11 @@ switch(sensorType)
     
   case 'position'
     fileID = fopen(csvFilename);
-    csvRawData = textscan(fileID, '%u64,%f,%f,%f', 'headerLines', 1);
+    csvRawData = textscan(fileID, '%u64,%.20f,%.20f,%.20f', 'headerLines', 1);
     data.t = csvRawData{1}'; 
     data.p_RS_R = [csvRawData{2}, csvRawData{3}, csvRawData{4}]';
+    
+    assert(size(data.t, 2) == size(data.p_RS_R, 2))
     
     [idx_start, idx_stop, truncate] = start_stop_idx(data.t, t_start, t_stop); 
     if truncate
@@ -73,12 +86,15 @@ switch(sensorType)
   case 'pose'
     fileID = fopen(csvFilename);
     csvRawData = ...
-      textscan(fileID, '%u64,%f,%f,%f,%f,%f,%f,%f', 'headerLines', 1);
+      textscan(fileID, '%u64,%.20f,%.20f,%.20f,%.20f,%.20f,%.20f,%.20f', 'headerLines', 1);
     data.t = csvRawData{1}';
     data.p_RS_R = [csvRawData{2}, csvRawData{3}, csvRawData{4}]';
     data.q_RS = ...
         q_min([csvRawData{5}, csvRawData{6}, csvRawData{7}, csvRawData{8}]');
     
+    assert(size(data.t, 2) == size(data.p_RS_R, 2))
+    assert(size(data.t, 2) == size(data.q_RS, 2))
+      
     [idx_start, idx_stop, truncate] = start_stop_idx(data.t, t_start, t_stop);  
     if truncate
       data.t = truncate_arr(data.t, idx_start, idx_stop);
@@ -92,8 +108,9 @@ switch(sensorType)
     fileID = fopen(csvFilename);
     csvRawData = ...
       textscan(fileID, ....
-      '%u64,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f', ...
+      '%u64,%.20f,%.20f,%.20f,%.20f,%.20f,%.20f,%.20f,%.20f,%.20f,%.20f,%.20f,%.20f,%.20f,%.20f,%.20f,%.20f', ...
       'headerLines', 1);
+  
     data.t = csvRawData{1}';
     data.p_RS_R = [csvRawData{2}, csvRawData{3}, csvRawData{4}]';
     data.q_RS = ...
@@ -101,6 +118,14 @@ switch(sensorType)
     data.v_RS_R = [csvRawData{9}, csvRawData{10}, csvRawData{11}]';
     data.bw_S = [csvRawData{12}, csvRawData{13}, csvRawData{14}]';
     data.ba_S = [csvRawData{15}, csvRawData{16}, csvRawData{17}]';    
+    
+    
+    assert(size(data.t, 2) == size(data.p_RS_R, 2))
+    assert(size(data.t, 2) == size(data.q_RS, 2))
+    assert(size(data.t, 2) == size(data.v_RS_R, 2))
+    assert(size(data.t, 2) == size(data.bw_S, 2))
+    assert(size(data.t, 2) == size(data.ba_S, 2))
+
     
     [idx_start, idx_stop, truncate] = start_stop_idx(data.t, t_start, t_stop);  
     if truncate
@@ -194,7 +219,7 @@ function [idx_start, idx_stop, truncate] = start_stop_idx(t_arr, t_start, t_stop
     idx_start = time2idx(t_arr, t_start, 1);
     truncate = true;
   end
-  if t_stop > 0.0
+  if t_stop ~= inf && t_stop > 0.0
     idx_stop = time2idx(t_arr, t_stop, 1);
     truncate = true;
   end
