@@ -47,7 +47,7 @@ function dataset = tum_dataset_load(datasetPath, varargin)
     end
   end
 
-  assert(~isempty(dataset.body));
+  assert(~isempty(dataset.body), ['Dataset path is empty: ', datasetPath]);
 
 end
 
