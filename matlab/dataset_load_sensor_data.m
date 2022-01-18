@@ -9,9 +9,24 @@
 
 
 function data = dataset_load_sensor_data(sensorType, sensorFolderName, varargin)
-[load_images, t_start, t_stop] = parse_agrs(varargin{:});
+[load_images, t_start, t_stop, white_list, black_list] = parse_agrs(varargin{:});
 format long g;
 csvFilename = [sensorFolderName, '/data.csv'];   % TODO
+
+pathparts = strsplit(sensorFolderName,'/');
+sensor_name = pathparts(end);
+if ~isempty(white_list)
+  if ~any_str_contained(white_list, sensor_name{1,1})
+    data = [];
+    return;
+  end
+end
+if ~isempty(black_list)
+  if any_str_contained(black_list, sensor_name{1,1})
+    data = [];
+    return;
+  end
+end
 
 switch(sensorType)
   
@@ -226,18 +241,21 @@ function [idx_start, idx_stop, truncate] = start_stop_idx(t_arr, t_start, t_stop
 end
 
 
-function [load_images, t_start, t_stop] = parse_agrs(varargin)  
+function [load_images, t_start, t_stop, white_list, black_list] = parse_agrs(varargin)  
   p = inputParser;
   p.KeepUnmatched = true; 
   addParameter(p,'load_images',false, @(x) islogical(x));
   addParameter(p,'t_start',0,@(x) isnumeric(x));
   addParameter(p,'t_stop',0,@(x) isnumeric(x));
-
+  addParameter(p,'white_list',{},@(x) iscell(x));
+  addParameter(p,'black_list',{},@(x) iscell(x));
   parse(p,varargin{:});
   
   load_images = p.Results.load_images;
   t_start = p.Results.t_start;
   t_stop = p.Results.t_stop;
+  white_list = p.Results.white_list;
+  black_list = p.Results.black_list;
 end
 
 
@@ -272,4 +290,34 @@ function idx = time2idx(t_arr, t_sec, epsilon)
   end
 
 end
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% created: Feb 2021
+% version: 1.0.0
+% authors:
+% * Roland Jung (roland.jung@aau.at)
+% (C) Alpen-Adria-Universität Klagenfurt: IST-CNS, KPK
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% example:
+% >> state_ids =  {'q_gi', 'p_gi', 'v_gi', 'b_a', 'b_w'}
+% >> pattern = 'v_gi-IMU';
+% >> assert(any_str_contained(state_ids, pattern) == 1)
+%
+function val = any_str_contained(str_carr, pattern)
+  assert(ischar(pattern));
+  if ~iscell(str_carr) 
+    assert(ischar(str_carr), 'expected cell array of strings!'); 
+    str_carr = {str_carr};
+  end
+
+  val = false;
+  for key = str_carr
+    if strncmp(key{1}, pattern, length(key{1}))
+      val = true;
+      return;
+    end
+  end
+end
+ 
 
