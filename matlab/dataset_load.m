@@ -19,6 +19,7 @@ dataset.body = {};
 
 disp('');
 disp(' >> scanning dataset...');
+t_start = tic();
 datasetFolderContent = dir(datasetPath);
 NFolderBody = length(datasetFolderContent);
 for iFolderBody = 1:NFolderBody
@@ -29,7 +30,7 @@ for iFolderBody = 1:NFolderBody
     bodyYamlFilename = [bodyFolderName, '/body.yaml'];
     
     % check if sensor.yaml exists
-    if(exist(bodyYamlFilename, 'file') == 2)
+    if isfile(bodyYamlFilename)
       disp(['    body detected [', bodyName, ']']);
       dataset.body{end+1}.name = bodyName;
       dataset.body{end}.sensor = {};
@@ -45,7 +46,7 @@ for iFolderBody = 1:NFolderBody
           sensorFolderName = [bodyFolderName, '/', sensorName];
           sensorYamlFilename = [sensorFolderName, '/sensor.yaml'];
           % check if sensor.yaml exists
-          if(exist(sensorYamlFilename, 'file') == 2)
+          if isfile(sensorYamlFilename)
             dataset.body{end}.sensor{end+1} = ...
               dataset_read_yaml(sensorYamlFilename);
             dataset.body{end}.sensor{end}.name = sensorName;
@@ -60,6 +61,7 @@ for iFolderBody = 1:NFolderBody
   end
 end
 
+disp([' >> took: ', num2str(toc(t_start)), ' [sec]']);
 assert(~isempty(dataset.body));
 
 end
